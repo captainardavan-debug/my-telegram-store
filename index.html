@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172554">
+<title>فروشگاه آزمایشی من</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f4f6fb;color:#172033}
+header{background:linear-gradient(135deg,#172554,#2563eb);color:white;padding:24px 18px 30px;border-radius:0 0 24px 24px}
+header h1{font-size:22px;margin:0 0 8px}header p{margin:0;color:#dbeafe;font-size:13px}
+main{max-width:760px;margin:0 auto;padding:16px}
+.tools{display:flex;gap:8px;margin:4px 0 16px}
+input,button{font:inherit}#search{flex:1;min-width:0;padding:12px;border:1px solid #d6dbe7;border-radius:12px;background:white}
+button{border:0;border-radius:12px;padding:11px 14px;background:#2563eb;color:white;font-weight:bold}
+.panel{background:white;border:1px solid #e6eaf2;border-radius:16px;padding:15px;margin-bottom:16px}
+.panel h2{font-size:16px;margin:0 0 12px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+form input{width:100%;padding:11px;border:1px solid #d6dbe7;border-radius:10px;background:white}
+form input[type=file]{font-size:12px}
+form button{grid-column:1/-1}
+.note{font-size:11px;color:#667085;line-height:1.8;margin:9px 0 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:white;border:1px solid #e6eaf2;border-radius:15px;overflow:hidden}
+.card img{width:100%;height:150px;object-fit:cover;background:#e9edf5;display:block}
+.info{padding:11px}.info h3{font-size:14px;margin:0 0 7px}.price{font-size:13px;color:#2563eb;font-weight:bold;margin-bottom:10px}
+.actions{display:flex;gap:7px}.actions button{flex:1;font-size:11px;padding:9px 6px}.del{background:#eef2f7;color:#344054}
+.empty{grid-column:1/-1;text-align:center;color:#667085;background:white;padding:28px;border-radius:15px;font-size:13px}
+footer{text-align:center;color:#98a2b3;font-size:11px;padding:22px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.card img{height:180px}}
+@media(max-width:390px){form{grid-template-columns:1fr}.grid{gap:9px}.card img{height:125px}}
+</style>
+</head>
+<body>
+<header><h1>فروشگاه آزمایشی من 🛍️</h1><p>محصولاتت را اضافه کن و ظاهر فروشگاه را امتحان کن.</p></header>
+<main>
+<section class="panel">
+<h2>➕ افزودن محصول</h2>
+<form id="productForm">
+<input id="name" placeholder="نام محصول" required>
+<input id="price" placeholder="قیمت (مثلاً ۲۵۰٬۰۰۰ تومان)" required>
+<input id="photo" type="file" accept="image/*" required>
+<input id="description" placeholder="توضیح کوتاه (اختیاری)">
+<button type="submit">افزودن به فروشگاه</button>
+</form>
+<p class="note">این نسخه فقط آزمایشی است؛ محصولات و عکس‌ها روی همین مرورگر گوشی ذخیره می‌شوند و به ووکامرس یا تلگرام متصل نیستند. برای تست، عکس‌های کم‌حجم انتخاب کن.</p>
+</section>
+<div class="tools"><input id="search" placeholder="جستجوی محصولات..."><button id="clear">پاک‌کردن همه</button></div>
+<section id="products" class="grid"></section>
+</main>
+<footer>نسخه آزمایشی فروشگاه — ذخیره محلی روی همین دستگاه</footer>
+<script>
+const $=id=>document.getElementById(id);
+let products=[];
+try{products=JSON.parse(localStorage.getItem('tg_demo_products')||'[]')}catch(e){}
+function save(){try{localStorage.setItem('tg_demo_products',JSON.stringify(products))}catch(e){alert('حافظه مرورگر پر شده است؛ عکس کم‌حجم‌تری انتخاب کن.')}} 
+function render(){
+ const q=$('search').value.trim().toLowerCase();
+ const list=products.filter(p=>(p.name+' '+p.description).toLowerCase().includes(q));
+ $('products').innerHTML=list.length?'':'<div class="empty">هنوز محصولی اضافه نکرده‌ای. از فرم بالا شروع کن 🌱</div>';
+ list.forEach(p=>{
+  const card=document.createElement('article');card.className='card';
+  const img=document.createElement('img');img.src=p.photo;img.alt=p.name;
+  const info=document.createElement('div');info.className='info';
+  const h=document.createElement('h3');h.textContent=p.name;
+  const price=document.createElement('div');price.className='price';price.textContent=p.price;
+  const desc=document.createElement('div');desc.className='note';desc.textContent=p.description||'';
+  const actions=document.createElement('div');actions.className='actions';
+  const buy=document.createElement('button');buy.textContent='خرید (آزمایشی)';buy.onclick=()=>alert('در نسخه نهایی این دکمه به صفحه محصول سایت وصل می‌شود.');
+  const del=document.createElement('button');del.textContent='حذف';del.className='del';del.onclick=()=>{products=products.filter(x=>x.id!==p.id);save();render()};
+  actions.append(buy,del);info.append(h,price,desc,actions);card.append(img,info);$('products').append(card);
+ });
+}
+$('productForm').addEventListener('submit',e=>{
+ e.preventDefault();const file=$('photo').files[0];if(!file)return;
+ if(file.size>900*1024){alert('لطفاً عکسی کمتر از ۹۰۰ کیلوبایت انتخاب کن.');return}
+ const reader=new FileReader();reader.onload=()=>{products.unshift({id:Date.now(),name:$('name').value.trim(),price:$('price').value.trim(),description:$('description').value.trim(),photo:reader.result});save();render();$('productForm').reset()};
+ reader.readAsDataURL(file);
+});
+$('search').addEventListener('input',render);
+$('clear').onclick=()=>{if(confirm('همه محصولات آزمایشی پاک شوند؟')){products=[];save();render()}};
+render();
+</script>
+</body></html>
